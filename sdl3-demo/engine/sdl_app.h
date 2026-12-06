@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL3/SDL.h>
+#include "sound/sound_catalogue.h"
 
 namespace engine {
 
@@ -9,7 +10,7 @@ struct SDLState
 {
 	SDL_Window* window = nullptr;
 	SDL_Renderer* renderer = nullptr;
-	SDL_AudioSpec spec;
+	SoundCatalogue* soundCatalogue = nullptr;
 	int width = 0, height = 0, logW = 0, logH = 0;
 	const bool* keys = nullptr;
 

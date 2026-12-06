@@ -40,6 +40,7 @@ struct Resources
 
 	engine::TextureCache cache;
 	SDL_Texture* texWall, *texFloor;
+	SoundCatalogue soundCatalogue;
 
 	void load(SDLState& state)
 	{
@@ -47,23 +48,8 @@ struct Resources
 		const char* dirs[] = { "down", "up", "left", "right" };
 
 		// load audio here
-		char* wavPath = nullptr;
-		Sound crummyAttackSound = { };
-		SDL_asprintf(&wavPath, "%s/assets/audio/sword-attack-slight-crunch-1.wav", SDL_GetBasePath());
-		if (!SDL_LoadWAV(wavPath, &state.spec, &crummyAttackSound.wavData, &crummyAttackSound.wavDataLen))
-		{
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", "Error loading audio files", nullptr);
-		}
-		SDL_free(wavPath);
-
-		crummyAttackSound.audiostream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &state.spec, nullptr, nullptr);
-		if (!crummyAttackSound.audiostream)
-		{
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error", SDL_GetError(), nullptr);
-		}
-
-		SDL_ResumeAudioStreamDevice(crummyAttackSound.audiostream);
-
+		soundCatalogue.loadSoundCatalogue();
+		state.soundCatalogue = &soundCatalogue;
 
 		// Strips are 32x32 frames, except attacks which are 48x48 so the swing
 		// fits; drawObject centres oversized frames on the character's tile.
@@ -73,7 +59,7 @@ struct Resources
 		{
 			playerAnimations[ANUM_IDLE + d] = Animation(4, 1.0f);
 			playerAnimations[ANUM_WALK + d] = Animation(4, 0.5f);
-			playerAnimations[ANUM_ATTACK + d] = Animation(4, 0.32f, /*loop*/false, crummyAttackSound);
+			playerAnimations[ANUM_ATTACK + d] = Animation(4, 0.32f, /*loop*/false, soundCatalogue.effects[Effect::SwordAttackSlightCrunch1]);
 			// idle down is the hand-drawn original, hence the odd name out
 			playerTextures[ANUM_IDLE + d] = tex(d == 0 ? std::string("paul_down.png") : std::format("paul_idle_{}.png", dirs[d]));
 			playerTextures[ANUM_WALK + d] = tex(std::format("paul_walk_{}.png", dirs[d]));
@@ -179,6 +165,10 @@ int main(int argc, char* argv[])
 					break;
 			}
 		}
+
+		// TODO: Will probably need to be able to change what backing track is playing
+		// so this will need to be swappable at some point.
+		state.soundCatalogue->playMusic(Music::BensBackingTrack);
 
 		// movement is continuous (state.keys polled every frame in
 		// updatePlayer); only the attack is edge-triggered, in the event loop above

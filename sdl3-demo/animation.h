@@ -1,6 +1,6 @@
 #pragma once
 #include "timer.h"
-#include "sound.h"
+#include "engine/sound/sound_catalogue.h"
 #include <vector>
 
 class Animation
@@ -32,7 +32,7 @@ public:
 			reset();
 		}
 		if (sound.startFrame == currentFrame()) {
-			playSound(sound);
+			SoundCatalogue::playSound(sound);
 		}
 	}
 
